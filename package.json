@@ -18,6 +18,7 @@
   },
   "homepage": "https://github.com/thiagosilvamoscaritolo4-max/pesquisatcc-fiat#readme",
   "dependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
     "@fontsource/barlow": "^5.3.0",
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
