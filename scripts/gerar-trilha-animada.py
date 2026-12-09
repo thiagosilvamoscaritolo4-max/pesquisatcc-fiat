@@ -84,7 +84,7 @@ for b in range(beats):
     if i < n:
         duck[i:j] = np.minimum(duck[i:j], seg[: j - i])
 mix = drums + music * duck
-mix *= np.clip(t / 0.05, 0, 1) * np.clip((DUR - t) / 0.8, 0, 1)
+mix *= np.clip(t / 0.05, 0, 1) * np.clip((DUR - t) / 2.0, 0, 1)  # fade de 2 s no fim
 mix = mix / (np.max(np.abs(mix)) + 1e-9) * 0.85
 OUT.parent.mkdir(parents=True, exist_ok=True)
 with wave.open(str(OUT), 'wb') as w:

@@ -9,11 +9,11 @@ import {AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, use
 import {Grain} from '../components';
 import {siWhatsapp} from 'simple-icons';
 
-export const SHEARA_DURATION = 470; // ~15,7 s, no ritmo da música (128 BPM)
+export const SHEARA_DURATION = 600; // 20 s, no ritmo da música (128 BPM)
 const BEAT = (30 * 60) / 128; // 14,06 quadros por batida
-const T = {s2: 70, s3: 197, s4: 365};
-// uma tela para cada argumento (3 batidas cada)
-const SLIDES = [197, 239, 281, 323];
+const T = {s2: 84, s3: 239, s4: 463};
+// uma tela para cada argumento (4 batidas cada)
+const SLIDES = [239, 295, 351, 407];
 
 /* Identidade @parafusossheara: azul com grade clara, fonte arredondada, branco + amarelo. */
 const B1 = '#2C62DA';
@@ -233,9 +233,9 @@ const S4: React.FC = () => {
 type Cue = [number, string, number];
 const cues: Cue[] = [
   [0, 'impact', 0.35], [2, 'click', 0.4], [7, 'click', 0.4], [26, 'open', 0.35],
-  [70, 'whoosh', 0.3], [82, 'tick', 0.3], [96, 'tick', 0.3], [110, 'tick', 0.3], [124, 'tick', 0.3],
+  [T.s2, 'whoosh', 0.3], ...[0, 1, 2, 3].map((i): Cue => [T.s2 + 12 + i * Math.round(BEAT), 'tick', 0.3]),
   ...SLIDES.map((x): Cue => [x, 'impact', 0.32]),
-  [365, 'whoosh', 0.3], [367, 'received', 0.45], [384, 'success', 0.3],
+  [T.s4, 'whoosh', 0.3], [T.s4 + 2, 'received', 0.45], [T.s4 + 19, 'success', 0.3],
 ]
 const Sfx: React.FC = () => (
   <>
@@ -269,7 +269,7 @@ export const Sheara: React.FC = () => {
       <Flash />
       <Grain opacity={0.04} />
       <Sfx />
-      <Audio src={staticFile('music/trilha-animada-16.wav')} volume={0.55} />
+      <Audio src={staticFile('music/trilha-animada-20.wav')} volume={0.55} />
     </AbsoluteFill>
   );
 };
