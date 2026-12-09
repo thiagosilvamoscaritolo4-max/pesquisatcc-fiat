@@ -7,8 +7,11 @@ import '@fontsource/baloo-2/800.css';
 import React from 'react';
 import {AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Grain} from '../components';
+import {siWhatsapp} from 'simple-icons';
 
-export const SHEARA_DURATION = 450; // 15 s: cabe num story e no status do WhatsApp
+export const SHEARA_DURATION = 390; // 13 s, no ritmo da música (128 BPM)
+const BEAT = (30 * 60) / 128; // 14,06 quadros por batida
+const T = {s2: 70, s3: 197, s4: 281};
 
 /* Identidade @parafusossheara: azul com grade clara, fonte arredondada, branco + amarelo. */
 const B1 = '#2C62DA';
@@ -33,12 +36,13 @@ const H: React.CSSProperties = {fontFamily: BALOO, fontWeight: 800, lineHeight: 
 /* fundo azul com a grade de linhas claras, andando devagar */
 const Bg: React.FC = () => {
   const f = useCurrentFrame();
-  const shift = (f * 0.6) % 260;
+  const shift = (f * 1.6) % 260;
+  const kick = Math.exp(-((f % BEAT) / 3));
   return (
     <AbsoluteFill style={{background: `linear-gradient(160deg, ${B1} 0%, ${B2} 100%)`, overflow: 'hidden'}}>
       <div style={{position: 'absolute', left: -600, top: -600, width: 2400, height: 3200, transform: `rotate(-9deg) translate(${shift}px, ${shift * 0.4}px)`}}>
         {Array.from({length: 11}).map((_, i) => (
-          <div key={`v${i}`} style={{position: 'absolute', left: i * 260, top: 0, width: 16, height: '100%', background: 'rgba(130,190,255,0.22)', filter: 'blur(1px)'}} />
+          <div key={`v${i}`} style={{position: 'absolute', left: i * 260, top: 0, width: 16, height: '100%', background: `rgba(130,190,255,${0.2 + 0.12 * kick})`, filter: 'blur(1px)'}} />
         ))}
         {Array.from({length: 14}).map((_, i) => (
           <div key={`h${i}`} style={{position: 'absolute', top: i * 260, left: 0, height: 16, width: '100%', background: 'rgba(130,190,255,0.18)', filter: 'blur(1px)'}} />
@@ -64,31 +68,33 @@ const CheckDot: React.FC<{s: number}> = ({s}) => (
   </span>
 );
 
-/* ícone do WhatsApp (balão + telefone) */
+/* ícone do WhatsApp (Simple Icons, CC0) em branco sobre o verde */
 const WhatsIcon: React.FC<{s: number}> = ({s}) => (
-  <svg width={s} height={s} viewBox="0 0 48 48">
-    <circle cx="24" cy="24" r="24" fill={WA} />
-    <path d="M24 10.5a13.5 13.5 0 0 0-11.7 20.2L10.5 37.5l7-1.8A13.5 13.5 0 1 0 24 10.5z" fill="none" stroke={WH} strokeWidth={2.6} strokeLinejoin="round" />
-    <path d="M19.2 17.6c.4-.9.8-.9 1.2-.9h1c.3 0 .7.1.9.7l1.2 2.9c.1.3.1.6-.1.9l-.8 1c-.2.3-.2.6 0 .9a10 10 0 0 0 4.4 3.9c.3.2.7.1.9-.1l1-1.2c.3-.3.6-.4 1-.2l2.8 1.3c.4.2.6.4.6.8 0 1-.5 2.2-1.6 2.7-1.1.6-2.7.7-5-.3-2.6-1.1-4.9-3.6-6-5.6-1.1-1.9-1.3-3.4-.8-4.6.2-.6.5-1 .9-1.2z" fill={WH} />
-  </svg>
+  <div style={{width: s, height: s, borderRadius: s / 2, background: WA, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+    <svg width={s * 0.58} height={s * 0.58} viewBox="0 0 24 24"><path d={siWhatsapp.path} fill={WH} /></svg>
+  </div>
 );
 
 /* ---------- 1. chegou reposição ---------- */
 const S1: React.FC = () => {
   const f = useCurrentFrame();
-  if (f > 96) return null;
-  const o = out(f, 86);
-  const card = ease(f, 18, 16);
+  if (f > T.s2 + 4) return null;
+  const o = out(f, T.s2 - 4, 6);
+  const card = interpolate(f, [14, 26], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.6))});
   return (
     <AbsoluteFill style={{opacity: o}}>
       <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 350, ...H, fontSize: 132}}>
-        <div style={{color: WH, ...pop(f, 4)}}>Chegou</div>
-        <div style={{color: YE, ...pop(f, 10)}}>reposição!</div>
+        <div style={{color: WH, ...pop(f, 2)}}>Chegou</div>
+        <div style={{color: YE, ...pop(f, 7)}}>reposição!</div>
       </div>
       <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 660, height: 700, borderRadius: 36, overflow: 'hidden', border: `8px solid ${WH}`, boxShadow: '0 30px 70px rgba(0,0,0,0.35)', opacity: card, transform: `translateY(${(1 - card) * 60}px) rotate(${-2 * card}deg)`}}>
-        <Img src={staticFile('sheara/pilha.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.15 - 0.0015 * f})`}} />
+        <Img src={staticFile('sheara/pilha.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.2 - 0.003 * f})`}} />
       </div>
-      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1400, fontFamily: BALOO, fontWeight: 700, fontSize: 44, color: WH, opacity: ease(f, 34)}}>
+      {/* selo girando */}
+      <div style={{position: 'absolute', right: SAFE.side + 6, top: 600, width: 190, height: 190, borderRadius: 100, background: YE, color: B2, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: BALOO, fontWeight: 800, fontSize: 40, lineHeight: 0.95, boxShadow: '0 16px 40px rgba(0,0,0,0.35)', ...pop(f, 26), rotate: `${-14 + Math.sin(f / 6) * 8}deg`}}>
+        ESTOQUE<br />NOVO
+      </div>
+      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1400, fontFamily: BALOO, fontWeight: 700, fontSize: 44, color: WH, opacity: ease(f, 30, 8)}}>
         Parafuso autobrocante para telha
       </div>
     </AbsoluteFill>
@@ -105,16 +111,16 @@ const PARTS: {y: number; t: string; s: string}[] = [
 ];
 const S2: React.FC = () => {
   const f = useCurrentFrame();
-  const A = 90;
-  if (f < A || f > 262) return null;
-  const o = ease(f, A, 12) * out(f, 252);
-  const card = ease(f, A + 4, 18);
+  const A = T.s2;
+  if (f < A || f > T.s3 + 4) return null;
+  const o = ease(f, A, 6) * out(f, T.s3 - 4, 6);
+  const card = interpolate(f, [A + 2, A + 14], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.6))});
   const imgH = CARD.w / (446 / 728);
   const imgTop = CARD.y + (CARD.h - imgH) / 2;
   const screwX = CARD.x + CARD.w * 0.47;
   return (
     <AbsoluteFill style={{opacity: o}}>
-      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 350, ...H, fontSize: 72, color: WH, opacity: ease(f, A + 2)}}>
+      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 350, ...H, fontSize: 72, color: WH, ...pop(f, A + 1)}}>
         Parafuso autobrocante<br /><span style={{color: YE}}>para telha</span>
       </div>
       <div style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: 32, background: '#F2F2F2', overflow: 'hidden', border: `6px solid ${WH}`, boxSizing: 'border-box', boxShadow: '0 30px 70px rgba(0,0,0,0.35)', opacity: card, transform: `translateX(${(1 - card) * -60}px) rotate(${(1 - card) * -4}deg)`}}>
@@ -122,7 +128,7 @@ const S2: React.FC = () => {
       </div>
       <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
         {PARTS.map((p, i) => {
-          const at = A + 26 + i * 22;
+          const at = A + 12 + i * Math.round(BEAT);
           const y = imgTop + p.y * imgH;
           const ty = 600 + i * 170;
           const pr = ease(f, at, 14);
@@ -135,7 +141,7 @@ const S2: React.FC = () => {
         })}
       </svg>
       {PARTS.map((p, i) => {
-        const pr = ease(f, A + 32 + i * 22, 12);
+        const pr = ease(f, A + 16 + i * Math.round(BEAT), 8);
         return (
           <div key={p.t} style={{position: 'absolute', left: CARD.x + CARD.w + 60, right: SAFE.side, top: 600 + i * 170, opacity: pr, transform: `translateX(${(1 - pr) * 24}px)`}}>
             <div style={{fontFamily: BALOO, fontWeight: 800, fontSize: 42, lineHeight: 1, color: YE}}>{p.t}</div>
@@ -143,7 +149,7 @@ const S2: React.FC = () => {
           </div>
         );
       })}
-      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1320, fontFamily: BALOO, fontWeight: 700, fontSize: 40, color: WH, opacity: ease(f, A + 120)}}>
+      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1320, fontFamily: BALOO, fontWeight: 700, fontSize: 40, color: WH, opacity: ease(f, A + 80, 8)}}>
         Ideal para fixar <span style={{color: YE}}>telha metálica</span> em estrutura de aço.
       </div>
     </AbsoluteFill>
@@ -154,20 +160,20 @@ const S2: React.FC = () => {
 const BADGES = ['Estoque cheio', 'Preço bom', 'Pronta entrega'];
 const S3: React.FC = () => {
   const f = useCurrentFrame();
-  const A = 258;
-  if (f < A || f > 360) return null;
-  const o = ease(f, A, 8) * out(f, 350);
+  const A = T.s3;
+  if (f < A || f > T.s4 + 4) return null;
+  const o = ease(f, A, 6) * out(f, T.s4 - 4, 6);
   return (
     <AbsoluteFill style={{opacity: o}}>
       <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 460}}>
         {BADGES.map((b, i) => (
-          <div key={b} style={{display: 'flex', alignItems: 'center', gap: 26, marginTop: i ? 46 : 0, transformOrigin: 'left center', ...pop(f, A + 8 + i * 18)}}>
+          <div key={b} style={{display: 'flex', alignItems: 'center', gap: 26, marginTop: i ? 46 : 0, transformOrigin: 'left center', ...pop(f, A + 2 + i * Math.round(BEAT))}}>
             <CheckDot s={96} />
             <span style={{...H, fontSize: 112, color: i === 1 ? YE : WH}}>{b}</span>
           </div>
         ))}
       </div>
-      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1110, fontFamily: BALOO, fontWeight: 700, fontSize: 46, lineHeight: 1.15, color: WH, opacity: ease(f, A + 64)}}>
+      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1110, fontFamily: BALOO, fontWeight: 700, fontSize: 46, lineHeight: 1.15, color: WH, opacity: ease(f, A + 46, 8)}}>
         Há <span style={{color: YE}}>27 anos</span> atendendo a<br />Vila Jaguara e região.
       </div>
     </AbsoluteFill>
@@ -177,25 +183,25 @@ const S3: React.FC = () => {
 /* ---------- 4. chame no WhatsApp ---------- */
 const S4: React.FC = () => {
   const f = useCurrentFrame();
-  const A = 356;
+  const A = T.s4;
   if (f < A) return null;
-  const pulse = 1 + 0.06 * Math.max(0, Math.sin((f - A - 20) / 5));
+  const pulse = 1 + 0.08 * Math.exp(-((f % BEAT) / 4));
   return (
-    <AbsoluteFill style={{opacity: ease(f, A, 8)}}>
+    <AbsoluteFill style={{opacity: ease(f, A, 6)}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 420, display: 'flex', justifyContent: 'center', ...pop(f, A + 4)}}>
         <div style={{transform: `scale(${pulse})`, filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.35))'}}><WhatsIcon s={230} /></div>
       </div>
       <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 720, textAlign: 'center', ...H, fontSize: 128}}>
-        <div style={{color: WH, ...pop(f, A + 12)}}>Chame no</div>
-        <div style={{color: YE, ...pop(f, A + 18)}}>WhatsApp</div>
+        <div style={{color: WH, ...pop(f, A + 8)}}>Chame no</div>
+        <div style={{color: YE, ...pop(f, A + 14)}}>WhatsApp</div>
       </div>
-      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1010, textAlign: 'center', fontFamily: BALOO, fontWeight: 800, fontSize: 52, color: WH, opacity: ease(f, A + 30)}}>
+      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1010, textAlign: 'center', fontFamily: BALOO, fontWeight: 800, fontSize: 52, color: WH, opacity: ease(f, A + 24, 8)}}>
         e peça seu orçamento
       </div>
-      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1150, display: 'flex', justifyContent: 'center', opacity: ease(f, A + 40)}}>
+      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1150, display: 'flex', justifyContent: 'center', ...pop(f, A + 34)}}>
         <span style={{fontFamily: BALOO, fontWeight: 800, fontSize: 40, color: B2, background: WH, borderRadius: 999, padding: '8px 30px 2px'}}>@parafusossheara</span>
       </div>
-      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1300, textAlign: 'center', fontFamily: INTER, fontWeight: 600, fontSize: 32, color: 'rgba(255,255,255,0.85)', opacity: ease(f, A + 50)}}>
+      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1300, textAlign: 'center', fontFamily: INTER, fontWeight: 600, fontSize: 32, color: 'rgba(255,255,255,0.85)', opacity: ease(f, A + 44, 8)}}>
         ou responda este story
       </div>
     </AbsoluteFill>
@@ -205,11 +211,11 @@ const S4: React.FC = () => {
 /* ---------- sons ---------- */
 type Cue = [number, string, number];
 const cues: Cue[] = [
-  [0, 'impact', 0.45], [4, 'click', 0.5], [10, 'click', 0.5], [90, 'whoosh', 0.35],
-  [116, 'tick', 0.35], [138, 'tick', 0.35], [160, 'tick', 0.35], [182, 'tick', 0.35],
-  [258, 'whoosh', 0.35], [266, 'impact', 0.35], [284, 'impact', 0.35], [302, 'impact', 0.35],
-  [356, 'whoosh', 0.35], [362, 'received', 0.5], [376, 'success', 0.4],
-];
+  [0, 'impact', 0.35], [2, 'click', 0.4], [7, 'click', 0.4], [26, 'open', 0.35],
+  [70, 'whoosh', 0.3], [82, 'tick', 0.3], [96, 'tick', 0.3], [110, 'tick', 0.3], [124, 'tick', 0.3],
+  [197, 'whoosh', 0.3], [199, 'impact', 0.3], [213, 'impact', 0.3], [227, 'impact', 0.3],
+  [281, 'whoosh', 0.3], [283, 'received', 0.45], [300, 'success', 0.3],
+]
 const Sfx: React.FC = () => (
   <>
     {cues.map(([x, n, v], i) => (
@@ -220,16 +226,29 @@ const Sfx: React.FC = () => (
   </>
 );
 
-export const Sheara: React.FC = () => (
-  <AbsoluteFill>
-    <Bg />
-    <S1 />
-    <S2 />
-    <S3 />
-    <S4 />
-    <Handle />
-    <Grain opacity={0.04} />
-    <Sfx />
-    <Audio src={staticFile('music/trilha-comercial-15.wav')} volume={0.4} />
-  </AbsoluteFill>
-);
+const Flash: React.FC = () => {
+  const f = useCurrentFrame();
+  const o = Math.max(...[T.s2, T.s3, T.s4].map((x) => (f >= x - 1 && f < x + 6 ? 1 - (f - x + 1) / 7 : 0)));
+  return <AbsoluteFill style={{background: WH, opacity: o * 0.55, pointerEvents: 'none'}} />;
+};
+
+export const Sheara: React.FC = () => {
+  const f = useCurrentFrame();
+  const beat = 1 + 0.012 * Math.exp(-((f % BEAT) / 3));
+  return (
+    <AbsoluteFill>
+      <Bg />
+      <AbsoluteFill style={{transform: `scale(${beat})`}}>
+        <S1 />
+        <S2 />
+        <S3 />
+        <S4 />
+      </AbsoluteFill>
+      <Handle />
+      <Flash />
+      <Grain opacity={0.04} />
+      <Sfx />
+      <Audio src={staticFile('music/trilha-animada-13.wav')} volume={0.55} />
+    </AbsoluteFill>
+  );
+};
