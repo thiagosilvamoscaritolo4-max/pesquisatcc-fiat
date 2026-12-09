@@ -9,9 +9,11 @@ import {AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, use
 import {Grain} from '../components';
 import {siWhatsapp} from 'simple-icons';
 
-export const SHEARA_DURATION = 390; // 13 s, no ritmo da música (128 BPM)
+export const SHEARA_DURATION = 470; // ~15,7 s, no ritmo da música (128 BPM)
 const BEAT = (30 * 60) / 128; // 14,06 quadros por batida
-const T = {s2: 70, s3: 197, s4: 281};
+const T = {s2: 70, s3: 197, s4: 365};
+// uma tela para cada argumento (3 batidas cada)
+const SLIDES = [197, 239, 281, 323];
 
 /* Identidade @parafusossheara: azul com grade clara, fonte arredondada, branco + amarelo. */
 const B1 = '#2C62DA';
@@ -156,25 +158,44 @@ const S2: React.FC = () => {
   );
 };
 
-/* ---------- 3. estoque e preço ---------- */
-const BADGES = ['Estoque cheio', 'Preço bom', 'Pronta entrega'];
+/* ---------- 3. uma tela por argumento ---------- */
+const ICONS: Record<string, string[]> = {
+  box: ['M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z', 'M3.27 6.96L12 12.01l8.73-5.05', 'M12 22.08V12', 'M16.5 9.4l-9-5.19'],
+  tag: ['M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z', 'M7 7h.01'],
+  truck: ['M1 3h15v13H1z', 'M16 8h4l3 3v5h-7V8z', 'M5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', 'M18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],
+  star: ['M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'],
+};
+const EMPH: {lines: string[]; sub: string; icon: string; yellow?: boolean}[] = [
+  {lines: ['Estoque', 'cheio'], sub: 'Reposição nova, chegou agora', icon: 'box'},
+  {lines: ['Preço', 'bom!'], sub: 'Aproveite!', icon: 'tag', yellow: true},
+  {lines: ['Pronta', 'entrega'], sub: 'Há 27 anos atendendo a Vila Jaguara e região', icon: 'truck'},
+  {lines: ['Condições', 'incríveis'], sub: 'Fale com a gente e confira', icon: 'star'},
+];
 const S3: React.FC = () => {
   const f = useCurrentFrame();
-  const A = T.s3;
-  if (f < A || f > T.s4 + 4) return null;
-  const o = ease(f, A, 6) * out(f, T.s4 - 4, 6);
+  const i = SLIDES.findIndex((x, k) => f >= x && f < (SLIDES[k + 1] ?? T.s4));
+  if (i < 0) return null;
+  const A = SLIDES[i];
+  const e = EMPH[i];
+  const fg = e.yellow ? B2 : WH;
+  const accent = e.yellow ? B2 : YE;
+  const shake = f - A < 8 ? Math.sin((f - A) * 2.6) * 10 * (1 - (f - A) / 8) : 0;
   return (
-    <AbsoluteFill style={{opacity: o}}>
-      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 460}}>
-        {BADGES.map((b, i) => (
-          <div key={b} style={{display: 'flex', alignItems: 'center', gap: 26, marginTop: i ? 46 : 0, transformOrigin: 'left center', ...pop(f, A + 2 + i * Math.round(BEAT))}}>
-            <CheckDot s={96} />
-            <span style={{...H, fontSize: 112, color: i === 1 ? YE : WH}}>{b}</span>
-          </div>
-        ))}
+    <AbsoluteFill>
+      {e.yellow && <AbsoluteFill style={{background: YE}} />}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 470, display: 'flex', justifyContent: 'center', ...pop(f, A)}}>
+        <div style={{width: 230, height: 230, borderRadius: 115, background: e.yellow ? B2 : YE, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 20px 50px rgba(0,0,0,0.3)', transform: `rotate(${Math.sin(f / 5) * 6}deg)`}}>
+          <svg width={130} height={130} viewBox="0 0 24 24" fill="none" stroke={e.yellow ? YE : B2} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+            {ICONS[e.icon].map((d, k) => <path key={k} d={d} />)}
+          </svg>
+        </div>
       </div>
-      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1110, fontFamily: BALOO, fontWeight: 700, fontSize: 46, lineHeight: 1.15, color: WH, opacity: ease(f, A + 46, 8)}}>
-        Há <span style={{color: YE}}>27 anos</span> atendendo a<br />Vila Jaguara e região.
+      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 770, textAlign: 'center', ...H, fontSize: e.lines[0].length > 8 ? 150 : 176, lineHeight: 0.9, transform: `translateX(${shake}px)`}}>
+        <div style={{color: fg, ...pop(f, A + 3)}}>{e.lines[0]}</div>
+        <div style={{color: accent, ...pop(f, A + 7)}}>{e.lines[1]}</div>
+      </div>
+      <div style={{position: 'absolute', left: SAFE.side, right: SAFE.side, top: 1180, textAlign: 'center', fontFamily: BALOO, fontWeight: 700, fontSize: 42, lineHeight: 1.15, color: fg, opacity: ease(f, A + 14, 8)}}>
+        {e.sub}
       </div>
     </AbsoluteFill>
   );
@@ -213,8 +234,8 @@ type Cue = [number, string, number];
 const cues: Cue[] = [
   [0, 'impact', 0.35], [2, 'click', 0.4], [7, 'click', 0.4], [26, 'open', 0.35],
   [70, 'whoosh', 0.3], [82, 'tick', 0.3], [96, 'tick', 0.3], [110, 'tick', 0.3], [124, 'tick', 0.3],
-  [197, 'whoosh', 0.3], [199, 'impact', 0.3], [213, 'impact', 0.3], [227, 'impact', 0.3],
-  [281, 'whoosh', 0.3], [283, 'received', 0.45], [300, 'success', 0.3],
+  ...SLIDES.map((x): Cue => [x, 'impact', 0.32]),
+  [365, 'whoosh', 0.3], [367, 'received', 0.45], [384, 'success', 0.3],
 ]
 const Sfx: React.FC = () => (
   <>
@@ -228,7 +249,7 @@ const Sfx: React.FC = () => (
 
 const Flash: React.FC = () => {
   const f = useCurrentFrame();
-  const o = Math.max(...[T.s2, T.s3, T.s4].map((x) => (f >= x - 1 && f < x + 6 ? 1 - (f - x + 1) / 7 : 0)));
+  const o = Math.max(...[T.s2, ...SLIDES, T.s4].map((x) => (f >= x - 1 && f < x + 6 ? 1 - (f - x + 1) / 7 : 0)));
   return <AbsoluteFill style={{background: WH, opacity: o * 0.55, pointerEvents: 'none'}} />;
 };
 
@@ -248,7 +269,7 @@ export const Sheara: React.FC = () => {
       <Flash />
       <Grain opacity={0.04} />
       <Sfx />
-      <Audio src={staticFile('music/trilha-animada-13.wav')} volume={0.55} />
+      <Audio src={staticFile('music/trilha-animada-16.wav')} volume={0.55} />
     </AbsoluteFill>
   );
 };
